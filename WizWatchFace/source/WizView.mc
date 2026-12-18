@@ -172,22 +172,21 @@ class WizView extends WatchUi.View {
     }
 
     function receiveResult(data) as Void {
-        // The mobile SDK may deliver a batch of messages.
         if (data instanceof Lang.Array) {
             for (var i = 0; i < data.size(); i++) {
                 receiveResult(data[i]);
             }
             return;
         }
-        if (data instanceof Lang.Dictionary && data["type"] == "power") {
-            _scrollOffset = 0;
-            _followFocus = false;
-            if (data["ok"] == true) {
-                _feedback = data["state"] == true ? "Bulb On" : "Bulb Off";
-                _rooms[0].status = data["state"] == true ? "On" : "Off";
-            } else {
-                _feedback = "Bulb unavailable";
-            }
+        _scrollOffset = 0;
+        _followFocus = false;
+        if (data instanceof Lang.String && (data.equals("on") || data.equals("off"))) {
+            _feedback = data.equals("on") ? "Bulb On" : "Bulb Off";
+            _rooms[0].status = data.equals("on") ? "On" : "Off";
+        } else if (data instanceof Lang.String && data.equals("error")) {
+            _feedback = "Bulb unavailable";
+        } else {
+            _feedback = "Unexpected reply";
         }
     }
 

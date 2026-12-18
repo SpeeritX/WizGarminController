@@ -84,7 +84,9 @@ class GarminBridge(private val context: Context, private val scope: CoroutineSco
                                 Log.d("GarminBridge", "Sending response: $response")
                                 try {
                                 withContext(Dispatchers.IO) {
-                                    sdk.sendMessage(d, a, response) { _, _, result ->
+                                    val reply = if (response["ok"] != true) "error"
+                                        else if (response["state"] == true) "on" else "off"
+                                    sdk.sendMessage(d, IQApp(appId), reply) { _, _, result ->
                                         Log.d("GarminBridge", "Reply: $result")
                                     }
                                     }
