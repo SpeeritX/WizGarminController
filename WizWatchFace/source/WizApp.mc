@@ -10,7 +10,6 @@ class WizApp extends Application.AppBase {
 
     // onStart() is called on application start up
     function onStart(state as Dictionary?) as Void {
-        WatchUi.configureTouchEvents({ :enabled => true });
     }
 
     // onStop() is called when your application is exiting
