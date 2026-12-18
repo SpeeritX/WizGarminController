@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "monkeyc",
+      "request": "launch",
+      "name": "Garmin Simulator (Fenix 8 43mm)",
+      "device": "fenix843mm",
+      "stopAtLaunch": false
+    }
+  ]
+}
