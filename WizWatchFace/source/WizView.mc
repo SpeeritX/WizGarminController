@@ -146,14 +146,11 @@ class WizView extends WatchUi.View {
         _followFocus = true;
         _metrics = new WizUiMetrics();
         _rooms = [
-            new WizRoom("BEDROOM", "Off"),
-            new WizRoom("LIVING ROOM", "On")
+            new WizRoom("SELECTED BULB", "—")
         ];
         _actions = [
             new WizActionButton("On"),
-            new WizActionButton("Off"),
-            new WizActionButton("Relax"),
-            new WizActionButton("Bright")
+            new WizActionButton("Off")
         ];
         _tiles = [];
 
@@ -175,11 +172,19 @@ class WizView extends WatchUi.View {
     }
 
     function receiveResult(data) as Void {
+        // The mobile SDK may deliver a batch of messages.
+        if (data instanceof Lang.Array) {
+            for (var i = 0; i < data.size(); i++) {
+                receiveResult(data[i]);
+            }
+            return;
+        }
         if (data instanceof Lang.Dictionary && data["type"] == "power") {
             _scrollOffset = 0;
             _followFocus = false;
             if (data["ok"] == true) {
                 _feedback = data["state"] == true ? "Bulb On" : "Bulb Off";
+                _rooms[0].status = data["state"] == true ? "On" : "Off";
             } else {
                 _feedback = "Bulb unavailable";
             }

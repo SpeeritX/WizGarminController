@@ -32,7 +32,6 @@ class WizDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onSelect() as Boolean {
-        var action = _view.getFocusedActionLabel();
         var index = _view.getActionIndexForFocus();
         if (index == 0 || index == 1) {
             _view.setFeedback("Sending...");
@@ -73,10 +72,6 @@ class WizDelegate extends WatchUi.BehaviorDelegate {
         return false;
     }
 
-    function onMenu() as Boolean {
-        WatchUi.pushView(new Rez.Menus.MainMenu(), new WizMenuDelegate(), WatchUi.SLIDE_UP);
-        return true;
-    }
 
 }
 

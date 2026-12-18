@@ -18,7 +18,7 @@ class GarminBridge(private val context: Context, private val scope: CoroutineSco
     private val sdk = ConnectIQ.getInstance(context, ConnectIQ.IQConnectType.TETHERED)
     private val appId = "242a21a6ef184742b330134d75a3ae1a"
     private val registered = mutableListOf<Pair<IQDevice, IQApp>>()
-    private val prefs = context.getSharedPreferences("wiz", Context.MODE_PRIVATE)
+    private val commands = PowerCommandHandler(BulbPreferences(context))
     private var ready = false
     private var refreshJob: Job? = null
 
@@ -80,20 +80,7 @@ class GarminBridge(private val context: Context, private val scope: CoroutineSco
                             if (command["type"] != "power") continue
                             val value = command["value"] as? Boolean ?: continue
                             scope.launch {
-                                val ip = prefs.getString("selected_ip", null)
-                                val state = try {
-                                    if (ip.isNullOrBlank()) null else {
-                                        if (value) WizBulbController.turnOn(ip) else WizBulbController.turnOff(ip)
-                                        kotlinx.coroutines.delay(300)
-                                        WizBulbController.getStatus(ip)
-                                    }
-                                } catch (e: Exception) {
-                                    Log.w("GarminBridge", "Bulb request failed", e)
-                                    null
-                                }
-                                val response = if (state == null)
-                                    mapOf("type" to "power", "ok" to false, "error" to "Select a reachable bulb")
-                                else mapOf("type" to "power", "ok" to true, "state" to state.isOn)
+                                val response = commands.setPower(value)
                                 Log.d("GarminBridge", "Sending response: $response")
                                 try {
                                 withContext(Dispatchers.IO) {

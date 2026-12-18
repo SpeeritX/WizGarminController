@@ -13,7 +13,7 @@ The watch targets fenix843mm. Build it with the Connect IQ SDK and your develope
 
 ## Limitations
 
-This prototype registers devices connected when the Android SDK initializes. Reopen the Android activity if the watch connects later. Background delivery, multiple bulbs, request correlation and retries are future work. Device testing is required.
+This prototype periodically refreshes connected devices while the Android activity is open. Background delivery, multiple bulbs, request correlation and retries are future work. Device testing is required.
 
 ## Simulator testing
 
@@ -31,11 +31,8 @@ connect it to the computer with USB debugging enabled.
 
 ### End-to-end simulator setup
 
-The Android MVP currently initializes the SDK with `WIRELESS`. To test
-with the simulator, change the connection type in `GarminBridge.kt` to
-`ConnectIQ.IQConnectType.TETHERED` for the debug build and rebuild.
-Restore `WIRELESS` for a physical watch. A dedicated build setting can
-replace this manual change later.
+The current Android source uses `TETHERED` for simulator testing. A separate
+physical-watch build configuration remains to be added.
 
 1. Install Android platform tools and connect the phone via USB with
    debugging enabled. Confirm the phone appears in `adb devices`.
@@ -46,8 +43,6 @@ replace this manual change later.
 5. Press On or Off on the simulated watch. Check the physical bulb and
    the watch title for the returned state.
 
-If the watch connects after the Android SDK initializes, reopen the Android
-activity. The prototype registers devices connected at initialization.
 If the flow fails, check the selected IP, Wi-Fi reachability, simulator
 connection and Android Logcat entries tagged `GarminBridge`.
 
