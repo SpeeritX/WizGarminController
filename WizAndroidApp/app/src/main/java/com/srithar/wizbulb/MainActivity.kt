@@ -3,6 +3,8 @@ package com.srithar.wizbulb
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,8 +27,13 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
+    private lateinit var bridge: GarminBridge
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        bridge = GarminBridge(this, lifecycleScope)
+        bridge.start()
 
         setContent {
             MaterialTheme {
@@ -34,13 +41,20 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    override fun onDestroy() {
+        bridge.close()
+        super.onDestroy()
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WizScreen() {
-    var bulbIp by remember {
-        mutableStateOf("192.168.1.201")
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("wiz", android.content.Context.MODE_PRIVATE) }
+    var bulbIp by remember { mutableStateOf(prefs.getString("selected_ip", "192.168.1.201") ?: "192.168.1.201") }
+    LaunchedEffect(bulbIp) {
+        prefs.edit().putString("selected_ip", bulbIp.trim()).apply()
     }
 
     var statusInfo by remember {

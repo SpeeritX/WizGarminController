@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.Communications;
 import Toybox.WatchUi;
 import Toybox.System;
 
@@ -32,7 +33,16 @@ class WizDelegate extends WatchUi.BehaviorDelegate {
 
     function onSelect() as Boolean {
         var action = _view.getFocusedActionLabel();
-        System.println(action);
+        var index = _view.getActionIndexForFocus();
+        if (index == 0 || index == 1) {
+            _view.setFeedback("Sending...");
+            Communications.transmit(
+                { "type" => "power", "value" => (index == 0) },
+                null,
+                new WizSendListener(_view)
+            );
+            WatchUi.requestUpdate();
+        }
         return true;
     }
 
@@ -68,4 +78,20 @@ class WizDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+}
+
+class WizSendListener extends Communications.ConnectionListener {
+    var _view;
+    function initialize(view) {
+        ConnectionListener.initialize();
+        _view = view;
+    }
+    function onComplete() as Void {
+        _view.markSent();
+        WatchUi.requestUpdate();
+    }
+    function onError() as Void {
+        _view.setFeedback("Phone unavailable");
+        WatchUi.requestUpdate();
+    }
 }

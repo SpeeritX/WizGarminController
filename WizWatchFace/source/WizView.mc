@@ -129,6 +129,7 @@ class WizRoomTile {
 }
 
 class WizView extends WatchUi.View {
+    var _feedback;
     var _focusIndex;
     var _scrollOffset;
     var _followFocus;
@@ -139,6 +140,7 @@ class WizView extends WatchUi.View {
 
     function initialize() {
         View.initialize();
+        _feedback = "";
         _focusIndex = 0;
         _scrollOffset = 0;
         _followFocus = true;
@@ -157,6 +159,30 @@ class WizView extends WatchUi.View {
 
         for (var roomIndex = 0; roomIndex < _rooms.size(); roomIndex++) {
             _tiles.add(new WizRoomTile(_rooms[roomIndex], _actions, _metrics));
+        }
+    }
+
+    function setFeedback(value as String) as Void {
+        _feedback = value;
+        _scrollOffset = 0;
+        _followFocus = false;
+    }
+
+    function markSent() as Void {
+        if (_feedback.equals("Sending...")) {
+            _feedback = "Waiting for bulb";
+        }
+    }
+
+    function receiveResult(data) as Void {
+        if (data instanceof Lang.Dictionary && data["type"] == "power") {
+            _scrollOffset = 0;
+            _followFocus = false;
+            if (data["ok"] == true) {
+                _feedback = data["state"] == true ? "Bulb On" : "Bulb Off";
+            } else {
+                _feedback = "Bulb unavailable";
+            }
         }
     }
 
@@ -210,7 +236,7 @@ class WizView extends WatchUi.View {
             width / 2,
             20 - _scrollOffset,
             Graphics.FONT_XTINY,
-            "WIZ Lights",
+            _feedback.equals("") ? "WIZ Lights" : _feedback,
             Graphics.TEXT_JUSTIFY_CENTER
         );
     }
